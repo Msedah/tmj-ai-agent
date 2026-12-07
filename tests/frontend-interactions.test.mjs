@@ -50,7 +50,9 @@ test("document attachment is inside the message composer and developer contact i
   assert.match(aboutMarkup, /<h1>About<\/h1>/);
   assert.match(aboutMarkup, /<a class="about-back-button" href="\/" data-about-back[^>]*>[\s\S]*?<span>Back<\/span>/);
   assert.match(aboutMarkup, /independent general-purpose assistant/i);
-  assert.match(markup, /General AI help, with a focus on Sekororo and Limpopo/);
+  const appHeader = markup.match(/<header class="app-header">[\s\S]*?<\/header>/)?.[0] || "";
+  assert.match(appHeader, /<h1>TMJ AI Agent<\/h1>\s*<p>General help<\/p>/);
+  assert.doesNotMatch(appHeader, /Sekororo|Limpopo/i);
   assert.doesNotMatch(markup, /responseLanguage|response-language-control|Sepedi|Tsonga|Tshivenda|Reply in/i);
   assert.doesNotMatch(source, /responseLanguage/);
   assert.doesNotMatch(aboutMarkup, /Sepedi|Tsonga|Tshivenda|<strong>Languages:/i);
