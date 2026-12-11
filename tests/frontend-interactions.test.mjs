@@ -311,7 +311,7 @@ test("classic frontend boots; auth, history, composer uploads and citations resp
         ok: true,
         status: 200,
         json: async () => ({
-          reply: "Developer profile\nName: TJ Mailula\nFull name: Tshepo Joseph Mailula\nRole: Developer and creator of TMJ AI Agent\nAbout TMJ AI Agent: A general-purpose assistant.\nLaunched: 19 July 2025\nLocation: Tzaneen, Limpopo, South Africa\nEmail: mailulajosep@gmail.com\nPhone: 0718452020",
+          reply: "Developer profile\nName: TJ Mailula\nFull name: Tshepo Joseph Mailula\nRole: Developer and creator of TMJ AI Agent\nAbout TMJ AI Agent: A general-purpose assistant.\nLaunched: 19 July 2025\nLocation: Tzaneen, Limpopo, South Africa\nEmail: mailulajosep@gmail.com",
           developerProfile: {
             name: "TJ Mailula",
             fullName: "Tshepo Joseph Mailula",
@@ -321,7 +321,6 @@ test("classic frontend boots; auth, history, composer uploads and citations resp
             launchDate: "19 July 2025",
             location: "Tzaneen, Limpopo, South Africa",
             email: "mailulajosep@gmail.com",
-            phone: "0718452020",
             photoUrl: "/developer-tj.webp",
             photoAlt: "Portrait of the developer of TMJ AI Agent"
           },
@@ -647,11 +646,10 @@ test("classic frontend boots; auth, history, composer uploads and citations resp
   assert.match(profileText, /general-purpose assistant/);
   assert.match(profileText, /Tzaneen, Limpopo, South Africa/);
   assert.match(profileText, /mailulajosep@gmail\.com/);
-  assert.match(profileText, /0718452020/);
+  assert.doesNotMatch(profileText, /Phone:|Call /i);
   const contactLinks = profileNodes.filter(node => node.id === "a");
-  assert.equal(contactLinks.length, 2);
+  assert.equal(contactLinks.length, 1);
   assert.equal(contactLinks[0].href, "mailto:mailulajosep@gmail.com");
-  assert.equal(contactLinks[1].href, "tel:+27718452020");
 
   usageSnapshot = { chatAllowed: false, uploadAllowed: false, resetAt: "2026-10-02T00:00:00.000Z" };
   windowListeners.get("focus")[0]();
@@ -693,11 +691,14 @@ test("classic frontend boots; auth, history, composer uploads and citations resp
 
   savedMessages = [
     { role: "user", content: "Who is the developer?", created_at: "2026-10-02T00:00:01.000Z" },
-    { role: "assistant", content: "Developer profile\nName: TJ Mailula\nFull name: Tshepo Joseph Mailula\nTJ stands for: Tshepo Joseph\nRole: Developer and creator of TMJ AI Agent\nLocation: Tzaneen, Limpopo, South Africa\nEmail: mailulajosep@gmail.com\nPhone: 0718452020", created_at: "2026-10-02T00:00:02.000Z" }
+    { role: "assistant", content: "Developer profile\nName: TJ Mailula\nFull name: Tshepo Joseph Mailula\nTJ stands for: Tshepo Joseph\nRole: Developer and creator of TMJ AI Agent\nLocation: Tzaneen, Limpopo, South Africa\nEmail: mailulajosep@gmail.com\nPhone: LEGACY-SENSITIVE-FIELD", created_at: "2026-10-02T00:00:02.000Z" }
   ];
   savedDocuments = [{ file_name: "Biology-guide.pdf", module_code: "BIOL101", conversation_id: "conversation-1", created_at: "2026-10-02T00:00:00.500Z" }];
   await elements.conversationList.children[0].children[0].listeners.get("click")[0]();
   assert.equal(elements.messages.children.at(-1).className, "message assistant developer-answer", "saved profile answers reconstruct the card on history reload");
+  const restoredProfileText = descendants(elements.messages.children.at(-1)).map(node => node.textContent).join(" ");
+  assert.match(restoredProfileText, /mailulajosep@gmail\.com/);
+  assert.doesNotMatch(restoredProfileText, /Phone:|Call |LEGACY-SENSITIVE-FIELD/i);
   assert.ok(elements.messages.children.some(child => child.className === "message document-message"), "opening a recent conversation restores its uploaded document card");
   const restoredDocument = elements.messages.children.find(child => child.className === "message document-message");
   assert.match(restoredDocument.children.map(child => child.textContent).join(" "), /Biology-guide\.pdf/);

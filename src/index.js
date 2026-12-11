@@ -121,8 +121,6 @@ const DEVELOPER_PROFILE = Object.freeze({
   launchDate: "19 July 2025",
   location: "Tzaneen, Limpopo, South Africa",
   email: "mailulajosep@gmail.com",
-  phone: "0718452020",
-  phoneHref: "tel:+27718452020",
   photoUrl: "/developer-tj.webp",
   photoAlt: "Portrait of the developer of TMJ AI Agent"
 });
@@ -153,8 +151,7 @@ export function getDeveloperIdentityResponse(message = "") {
     `About TMJ AI Agent: ${profile.purpose}`,
     `Launched: ${profile.launchDate}`,
     `Location: ${profile.location}`,
-    `Email: ${profile.email}`,
-    `Phone: ${profile.phone}`
+    `Email: ${profile.email}`
   ].join("\n");
   return { reply, profile };
 }

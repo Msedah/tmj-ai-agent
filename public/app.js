@@ -240,11 +240,9 @@ function normalizeDeveloperProfile(value) {
   const role = String(value.role || "").trim();
   const location = String(value.location || "").trim();
   const email = String(value.email || "").trim();
-  const phone = String(value.phone || "").trim();
-  const phoneDigits = phone.replace(/\D/g, "");
   if (!name || !fullName || !role || !location || !launchDate ||
       name.length > 100 || fullName.length > 140 || launchDate.length > 60 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-      !/^0\d{9}$/.test(phoneDigits)) return null;
+      email.length > 254) return null;
   return {
     name,
     fullName,
@@ -254,8 +252,6 @@ function normalizeDeveloperProfile(value) {
     role,
     location,
     email,
-    phone,
-    phoneHref: `tel:+27${phoneDigits.slice(1)}`,
     photoUrl: value.photoUrl === "/developer-tj.webp" ? value.photoUrl : "/developer-tj.webp",
     photoAlt: String(value.photoAlt || "Portrait of the developer of TMJ AI Agent").slice(0, 180)
   };
@@ -278,7 +274,6 @@ function parseDeveloperProfileReply(text) {
     role: fields.get("role"),
     location: fields.get("location"),
     email: fields.get("email"),
-    phone: fields.get("phone"),
     photoUrl: "/developer-tj.webp"
   });
 }
@@ -327,12 +322,6 @@ function appendDeveloperProfileCard(answer, candidate) {
   emailLink.textContent = `Email ${profile.email}`;
   emailLink.setAttribute("aria-label", `Email ${profile.name}`);
   contacts.appendChild(emailLink);
-  const phoneLink = document.createElement("a");
-  phoneLink.className = "developer-contact-link";
-  phoneLink.href = profile.phoneHref;
-  phoneLink.textContent = `Call ${profile.phone}`;
-  phoneLink.setAttribute("aria-label", `Call ${profile.phone}`);
-  contacts.appendChild(phoneLink);
   body.appendChild(contacts);
   card.appendChild(body);
   answer.appendChild(card);
