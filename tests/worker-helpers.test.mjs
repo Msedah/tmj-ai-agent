@@ -1341,8 +1341,6 @@ test("developer questions return the exact structured profile only when explicit
     launchDate: "19 July 2025",
     location: "Tzaneen, Limpopo, South Africa",
     email: "mailulajosep@gmail.com",
-    phone: "0718452020",
-    phoneHref: "tel:+27718452020",
     photoUrl: "/developer-tj.webp",
     photoAlt: "Portrait of the developer of TMJ AI Agent"
   });
@@ -1353,7 +1351,7 @@ test("developer questions return the exact structured profile only when explicit
   assert.doesNotMatch(identity.reply, /I’m TJ Mailula/);
   assert.match(identity.reply, /Location: Tzaneen, Limpopo, South Africa/);
   assert.match(identity.reply, /Email: mailulajosep@gmail\.com/);
-  assert.match(identity.reply, /Phone: 0718452020/);
+  assert.doesNotMatch(identity.reply, /Phone:|Call /i);
   assert.equal(getDeveloperIdentityReply("Who is the developer?"), identity.reply);
   assert.ok(getDeveloperIdentityResponse("What is the developer's email?"));
   assert.ok(getDeveloperIdentityResponse("How can I contact the creator?"));
@@ -1403,7 +1401,7 @@ test("developer chat returns the profile and does not call AI, embeddings, or pu
     assert.equal(response.status, 200);
     const payload = await response.json();
     assert.equal(payload.developerProfile.email, "mailulajosep@gmail.com");
-    assert.equal(payload.developerProfile.phone, "0718452020");
+    assert.equal(Object.hasOwn(payload.developerProfile, "phone"), false);
     assert.equal(payload.developerProfile.photoUrl, "/developer-tj.webp");
     assert.match(payload.developerProfile.role, /progressive programmer/);
     assert.equal(payload.developerProfile.launchDate, "19 July 2025");
@@ -1414,7 +1412,7 @@ test("developer chat returns the profile and does not call AI, embeddings, or pu
     assert.equal(aiCalls, 0);
     assert.equal(calls.some(call => call.url.pathname.includes("/rpc/")), false);
     assert.match(savedMessages[0][1].content, /mailulajosep@gmail\.com/);
-    assert.match(savedMessages[0][1].content, /0718452020/);
+    assert.doesNotMatch(savedMessages[0][1].content, /Phone:|Call /i);
   } finally {
     globalThis.fetch = originalFetch;
   }
