@@ -115,15 +115,16 @@ async function parsePdfForRetrieval(bytes) {
 const DEVELOPER_PROFILE = Object.freeze({
   name: "TJ Mailula",
   fullName: "Tshepo Joseph Mailula",
-  initialsMeaning: "TJ stands for Tshepo Joseph",
+  initialsMeaning: "Tshepo Joseph",
   role: "Developer, progressive programmer, and creator of TMJ AI Agent",
-  purpose: "I’m TJ Mailula, a developer and progressive programmer with a strong interest in practical automation. I created TMJ AI Agent as a general-purpose assistant to make useful AI support for questions, learning, work, writing, documents, and everyday problem-solving easier to access.",
+  purpose: "TMJ AI Agent was created as a general-purpose assistant to make practical AI support easier to access across questions, learning, work, writing, documents, and everyday problem-solving. Its optional local public-information tools are additional capabilities, not limits on what people can ask.",
+  launchDate: "19 July 2025",
   location: "Tzaneen, Limpopo, South Africa",
   email: "mailulajosep@gmail.com",
   phone: "0718452020",
   phoneHref: "tel:+27718452020",
   photoUrl: "/developer-tj.webp",
-  photoAlt: "Photo of TJ Mailula, developer of TMJ AI Agent"
+  photoAlt: "Portrait of the developer of TMJ AI Agent"
 });
 
 function asksAboutDeveloper(message = "") {
@@ -147,9 +148,10 @@ export function getDeveloperIdentityResponse(message = "") {
     "Developer profile",
     `Name: ${profile.name}`,
     `Full name: ${profile.fullName}`,
-    "TJ stands for: Tshepo Joseph",
+    `TJ stands for: ${profile.initialsMeaning}`,
     `Role: ${profile.role}`,
-    `Purpose for creating TMJ AI Agent: ${profile.purpose}`,
+    `About TMJ AI Agent: ${profile.purpose}`,
+    `Launched: ${profile.launchDate}`,
     `Location: ${profile.location}`,
     `Email: ${profile.email}`,
     `Phone: ${profile.phone}`

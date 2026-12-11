@@ -232,30 +232,32 @@ function appendAssistantSources(answer, sources = [], searchUrl = "") {
 
 function normalizeDeveloperProfile(value) {
   if (!value || typeof value !== "object") return null;
-  const purpose = String(value.purpose || "I’m TJ Mailula, a developer and progressive programmer with a strong interest in practical automation. I created TMJ AI Agent as a general-purpose assistant to make useful AI support for questions, learning, work, writing, documents, and everyday problem-solving easier to access.").trim();
+  const purpose = String(value.purpose || "TMJ AI Agent was created as a general-purpose assistant to make practical AI support easier to access across questions, learning, work, writing, documents, and everyday problem-solving. Its optional local public-information tools are additional capabilities, not limits on what people can ask.").trim();
   const name = String(value.name || "").trim();
   const fullName = String(value.fullName || "").trim();
   const initialsMeaning = String(value.initialsMeaning || "").trim();
+  const launchDate = String(value.launchDate || "19 July 2025").trim();
   const role = String(value.role || "").trim();
   const location = String(value.location || "").trim();
   const email = String(value.email || "").trim();
   const phone = String(value.phone || "").trim();
   const phoneDigits = phone.replace(/\D/g, "");
-  if (!name || !fullName || !initialsMeaning || !role || !location ||
-      name.length > 100 || fullName.length > 140 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+  if (!name || !fullName || !role || !location || !launchDate ||
+      name.length > 100 || fullName.length > 140 || launchDate.length > 60 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
       !/^0\d{9}$/.test(phoneDigits)) return null;
   return {
     name,
     fullName,
     initialsMeaning,
     purpose,
+    launchDate,
     role,
     location,
     email,
     phone,
     phoneHref: `tel:+27${phoneDigits.slice(1)}`,
     photoUrl: value.photoUrl === "/developer-tj.webp" ? value.photoUrl : "/developer-tj.webp",
-    photoAlt: String(value.photoAlt || `Photo of ${name}, developer of TMJ AI Agent`).slice(0, 180)
+    photoAlt: String(value.photoAlt || "Portrait of the developer of TMJ AI Agent").slice(0, 180)
   };
 }
 
@@ -270,8 +272,9 @@ function parseDeveloperProfileReply(text) {
   return normalizeDeveloperProfile({
     name: fields.get("name"),
     fullName: fields.get("full name"),
-    initialsMeaning: fields.get("tj stands for"),
-    purpose: fields.get("purpose for creating tmj ai agent"),
+    initialsMeaning: fields.get("tj stands for") || "",
+    purpose: fields.get("about tmj ai agent") || fields.get("purpose for creating tmj ai agent"),
+    launchDate: fields.get("launched") || fields.get("launch date"),
     role: fields.get("role"),
     location: fields.get("location"),
     email: fields.get("email"),
@@ -308,10 +311,10 @@ function appendDeveloperProfileCard(answer, candidate) {
   appendProfileText(body, "p", "developer-profile-kicker", "Developer identity");
   appendProfileText(body, "h3", "developer-profile-name", profile.name);
   appendProfileText(body, "p", "developer-profile-role", profile.role);
-  appendProfileText(body, "p", "developer-profile-purpose-title", "Why I created TMJ AI Agent");
+  appendProfileText(body, "p", "developer-profile-purpose-title", "About TMJ AI Agent");
+  appendProfileText(body, "p", "developer-profile-launch", `Launched ${profile.launchDate}`);
   appendProfileText(body, "p", "developer-profile-purpose", profile.purpose);
   appendProfileText(body, "p", "developer-profile-full-name", `Full name: ${profile.fullName}`);
-  appendProfileText(body, "p", "developer-profile-initials", profile.initialsMeaning);
   appendProfileText(body, "p", "developer-profile-location", `Location: ${profile.location}`);
 
   const contacts = document.createElement("div");
@@ -321,13 +324,13 @@ function appendDeveloperProfileCard(answer, candidate) {
   const emailLink = document.createElement("a");
   emailLink.className = "developer-contact-link";
   emailLink.href = `mailto:${profile.email}`;
-  emailLink.textContent = profile.email;
+  emailLink.textContent = `Email ${profile.email}`;
   emailLink.setAttribute("aria-label", `Email ${profile.name}`);
   contacts.appendChild(emailLink);
   const phoneLink = document.createElement("a");
   phoneLink.className = "developer-contact-link";
   phoneLink.href = profile.phoneHref;
-  phoneLink.textContent = profile.phone;
+  phoneLink.textContent = `Call ${profile.phone}`;
   phoneLink.setAttribute("aria-label", `Call ${profile.phone}`);
   contacts.appendChild(phoneLink);
   body.appendChild(contacts);

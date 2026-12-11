@@ -87,6 +87,7 @@ test("document attachment is inside the message composer and developer contact i
   assert.match(aboutScript, /cameFromChat/);
   assert.match(styles, /\.delete-conversation:focus-visible/);
   assert.match(styles, /\.send-button:focus-visible/);
+  assert.match(styles, /\.developer-profile-launch/);
   assert.match(styles, /\.about-back-button:focus-visible/);
   assert.match(styles, /\.composer textarea[^\n]*resize: none/);
   assert.match(source, /deleteIcon\.className = "delete-icon"/);
@@ -310,17 +311,19 @@ test("classic frontend boots; auth, history, composer uploads and citations resp
         ok: true,
         status: 200,
         json: async () => ({
-          reply: "Developer profile\nName: TJ Mailula\nFull name: Tshepo Joseph Mailula\nTJ stands for: Tshepo Joseph\nRole: Developer and creator of TMJ AI Agent\nLocation: Tzaneen, Limpopo, South Africa\nEmail: mailulajosep@gmail.com\nPhone: 0718452020",
+          reply: "Developer profile\nName: TJ Mailula\nFull name: Tshepo Joseph Mailula\nRole: Developer and creator of TMJ AI Agent\nAbout TMJ AI Agent: A general-purpose assistant.\nLaunched: 19 July 2025\nLocation: Tzaneen, Limpopo, South Africa\nEmail: mailulajosep@gmail.com\nPhone: 0718452020",
           developerProfile: {
             name: "TJ Mailula",
             fullName: "Tshepo Joseph Mailula",
-            initialsMeaning: "TJ stands for Tshepo Joseph",
+            initialsMeaning: "Tshepo Joseph",
             role: "Developer and creator of TMJ AI Agent",
+            purpose: "TMJ AI Agent was created as a general-purpose assistant.",
+            launchDate: "19 July 2025",
             location: "Tzaneen, Limpopo, South Africa",
             email: "mailulajosep@gmail.com",
             phone: "0718452020",
             photoUrl: "/developer-tj.webp",
-            photoAlt: "Photo of TJ Mailula, developer of TMJ AI Agent"
+            photoAlt: "Portrait of the developer of TMJ AI Agent"
           },
           conversationId: "conversation-1",
           sources: [],
@@ -634,11 +637,14 @@ test("classic frontend boots; auth, history, composer uploads and citations resp
   const profileNodes = descendants(profileCard);
   const photo = profileNodes.find(node => node.id === "img");
   assert.equal(photo.src, "/developer-tj.webp");
-  assert.match(photo.alt, /TJ Mailula/);
+  assert.match(photo.alt, /developer of TMJ AI Agent/);
   const profileText = profileNodes.map(node => node.textContent).join(" ");
   assert.match(profileText, /TJ Mailula/);
+  assert.equal((profileText.match(/TJ Mailula/g) || []).length, 1, "the display name appears once in the card");
   assert.match(profileText, /Tshepo Joseph Mailula/);
-  assert.match(profileText, /TJ stands for Tshepo Joseph/);
+  assert.doesNotMatch(profileText, /TJ stands for|I’m TJ Mailula/);
+  assert.match(profileText, /Launched 19 July 2025/);
+  assert.match(profileText, /general-purpose assistant/);
   assert.match(profileText, /Tzaneen, Limpopo, South Africa/);
   assert.match(profileText, /mailulajosep@gmail\.com/);
   assert.match(profileText, /0718452020/);
