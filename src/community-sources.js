@@ -29,8 +29,9 @@ const STOP_WORDS = new Set([
   "sources", "please", "find", "search", "look", "up", "happening", "posted", "publish", "published"
 ]);
 
-const LOCAL_CONTEXT = /\b(?:sekororo|ga[ -]?sekororo|ga[ -]?mamahlola|metz|moetladimo|mahlakung|tzaneen|mopani|maruleng|limpopo|limpopian|limpopians|my area|our area|near me|around here)\b/i;
+const LOCAL_CONTEXT = /\b(?:sekororo|ga[ -]?sekororo|ga[ -]?mamahlola|metz|moetladimo|mahlakung|tzaneen|mopani|maruleng|limpopo|limpopian|limpopians)\b/i;
 const NEARBY_CONTEXT = /\b(?:sekororo|ga[ -]?sekororo|ga[ -]?mamahlola|metz|moetladimo|mahlakung|tzaneen|mopani|maruleng)\b/i;
+const NATIONAL_CONTEXT = /\b(?:south africa|national(?:ly)?|across the country)\b/i;
 const LIVE_OR_LOCAL_INTENT = /\b(?:current|currently|latest|recent|today|tonight|this week|open now|available now|happening|vacanc(?:y|ies)|jobs?|careers?|learnerships?|tenders?|notices?|news|updates?|renovat(?:e|ed|ion|ions)|construct(?:ion|ed|ing)?|projects?|roadworks?|roads?|water supply|electricity|service interruptions?|hospital|clinic|health service|post office|opening hours?|contact details?)\b/i;
 const JOB_INTENT = /\b(?:vacanc(?:y|ies)|jobs?|careers?|learnerships?|employment|work posts?|recruitment|dpsa|z83)\b/i;
 const NOTICE_INTENT = /\b(?:notice|notices|announcement|announcements|latest news|what(?:'s| is) happening|service interruption|water supply|electricity|municipal update)\b/i;
@@ -169,19 +170,23 @@ export function shouldSearchCommunitySources(question) {
   const text = String(question || "").trim();
   if (!text || !LIVE_OR_LOCAL_INTENT.test(text) || !COMMUNITY_SOURCE_INTENT.test(text)) return false;
   const local = LOCAL_CONTEXT.test(text);
+  const national = NATIONAL_CONTEXT.test(text);
+  if (national) return JOB_INTENT.test(text);
+  if (!local) return false;
   const cues = [...text.matchAll(/\b(?:in|at|around|near|for)\s+([a-z][a-z'’-]*(?:\s+[a-z][a-z'’-]*){0,2})/gi)];
   const explicitPlace = cues.reverse().map(match => match[1].trim()).find(value => !GENERIC_PLACES.test(value));
   if (explicitPlace && !LOCAL_CONTEXT.test(explicitPlace)) return false;
-  return local || !explicitPlace;
+  return true;
 }
 
 function sourceSeedsForQuestion(question) {
   const text = String(question || "");
   const nearby = NEARBY_CONTEXT.test(text);
   const provinceWide = /\b(?:limpopo|limpopians?|provincial|provincewide)\b/i.test(text) && !nearby;
-  const national = /\b(?:south africa|national(?:ly)?|across the country)\b/i.test(text) && !nearby;
+  const national = NATIONAL_CONTEXT.test(text) && !nearby;
   const explicitLocation = /\b(?:in|at|around|near)\s+(?!me\b)[a-z]/i.test(text);
-  const local = nearby || (!provinceWide && !national && !explicitLocation) || /\b(?:near me|my area|our area|around here)\b/i.test(text);
+  const local = nearby || (!provinceWide && !national && !explicitLocation && LOCAL_CONTEXT.test(text));
+  if (!local && !provinceWide && !(national && JOB_INTENT.test(text))) return [];
   const selected = [];
   const add = seed => { if (seed && !selected.includes(seed)) selected.push(seed); };
 

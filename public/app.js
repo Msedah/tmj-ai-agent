@@ -151,7 +151,7 @@ function updateAuthUI() {
 }
 
 function renderWelcome() {
-	$("messages").innerHTML = '<div class="welcome"><img class="welcome-mark" src="/tmj-mark.svg" alt=""><p class="eyebrow">GENERAL AI · LOCAL INFORMATION</p><h2>What can I help with today?</h2><p>Ask about anything, explore local information, or get a weather forecast.</p><div class="starter-prompts" role="group" aria-label="Try a starter prompt"><button class="starter-prompt" type="button" data-starter-prompt="What is the latest weather forecast for Ga-Sekororo, Limpopo? Use current forecast data and say when it was updated.">Weather in Ga-Sekororo</button><button class="starter-prompt" type="button" data-starter-prompt="Find official government job vacancies open to applicants in Limpopo. Include the official source and closing dates; do not guess if none can be verified.">Official Limpopo jobs</button><button class="starter-prompt" type="button" data-starter-prompt="Research recent official public notices or infrastructure and renovation updates affecting Sekororo, Metz, or nearby Tzaneen. Cite dated official sources and say if no current notice is available.">Local notices and projects</button><button class="starter-prompt" type="button" data-starter-prompt="Explain a difficult topic in plain language and give one practical example.">Explain anything</button></div></div>';
+  $("messages").innerHTML = '<div class="welcome"><img class="welcome-mark" src="/tmj-mark.svg" alt=""><p class="eyebrow">GENERAL-PURPOSE AI</p><h2>What can I help with today?</h2><p>Ask about anything—learning, work, writing, documents, ideas, and more.</p><div class="starter-prompts" role="group" aria-label="Try a starter prompt"><button class="starter-prompt" type="button" data-starter-prompt="Who is the developer of TMJ AI Agent? Show the full developer details." data-auto-submit="true">About the developer</button><button class="starter-prompt" type="button" data-starter-prompt="Explain a difficult topic in plain language and give one practical example.">Explain anything</button><button class="starter-prompt" type="button" data-starter-prompt="Help me write or improve a message, document, or idea. Ask what I want to create if needed.">Writing help</button><button class="starter-prompt" type="button" data-starter-prompt="Help me think through a problem and suggest practical next steps.">Solve a problem</button><button class="starter-prompt" type="button" data-starter-prompt="What is the latest weather forecast for Ga-Sekororo, Limpopo? Use current forecast data and say when it was updated.">Weather in Ga-Sekororo</button></div></div>';
 }
 
 function safeHttpsUrl(value) {
@@ -232,7 +232,7 @@ function appendAssistantSources(answer, sources = [], searchUrl = "") {
 
 function normalizeDeveloperProfile(value) {
   if (!value || typeof value !== "object") return null;
-  const purpose = String(value.purpose || "I’m TJ Mailula, a developer and progressive programmer with a strong interest in practical automation. I created TMJ AI Agent to make helpful AI, reliable public information and practical guidance easier to access, especially for people in Sekororo and communities across Limpopo.").trim();
+  const purpose = String(value.purpose || "I’m TJ Mailula, a developer and progressive programmer with a strong interest in practical automation. I created TMJ AI Agent as a general-purpose assistant to make useful AI support for questions, learning, work, writing, documents, and everyday problem-solving easier to access.").trim();
   const name = String(value.name || "").trim();
   const fullName = String(value.fullName || "").trim();
   const initialsMeaning = String(value.initialsMeaning || "").trim();
@@ -597,6 +597,10 @@ $("messages").addEventListener("click", event => {
   $("prompt").value = value;
   resizePrompt();
   updateComposerLabel();
+  if (starter.getAttribute("data-auto-submit") === "true") {
+    chatForm.requestSubmit();
+    return;
+  }
   $("prompt").focus();
 });
 

@@ -98,12 +98,13 @@ test("normalizeExtractedText collapses whitespace and trims edges", () => {
   assert.equal(normalizeExtractedText("  one\n\t two   three  "), "one two three");
 });
 
-test("current date context gives the model a trusted UTC clock and South African local date", () => {
+test("current date context provides UTC and a labeled South African reference without assuming the user's timezone", () => {
   const context = formatCurrentDateContext(new Date("2026-10-03T23:59:00.000Z"));
   assert.match(context, /UTC 2026-10-03T23:59:00\.000Z/);
-  assert.match(context, /South Africa \(Africa\/Johannesburg\)/);
+  assert.match(context, /South Africa \(Africa\/Johannesburg\) reference/);
   assert.match(context, /4 October 2026/);
   assert.match(context, /01:59:00/);
+  assert.match(context, /Do not assume the user is in South Africa/);
 });
 
 test("daily usage helpers use UTC dates, return no balances, and parameterize atomic caps", async () => {
@@ -1182,13 +1183,28 @@ test("generateChatResponse uses the Workers AI chat model and extracts the respo
   assert.deepEqual(call.input.messages, messages);
 });
 
-test("official community retrieval is limited to civic/service questions and correctly selects the local area", () => {
+test("official community retrieval is limited to civic/service questions with an explicit supported scope", () => {
   assert.equal(shouldSearchCommunitySources("Find current official municipal job vacancies in Sekororo, Limpopo."), true);
   assert.equal(shouldSearchCommunitySources("What is happening with road renovations in Maruleng?"), true);
   assert.equal(shouldSearchCommunitySources("Is Sekororo hospital open and what is its contact?"), true);
+  assert.equal(shouldSearchCommunitySources("Find current government jobs across South Africa."), true);
   assert.equal(shouldSearchCommunitySources("What is the latest weather forecast in Ga-Sekororo?"), false, "weather is served by the forecast endpoint, not municipal page search");
   assert.equal(shouldSearchCommunitySources("How do I make a weekly budget?"), false);
+  assert.equal(shouldSearchCommunitySources("Find current government job vacancies."), false, "an unspecified location is not defaulted to Limpopo");
+  assert.equal(shouldSearchCommunitySources("What roads are being renovated?"), false, "an unspecified area is not defaulted to Limpopo");
+  assert.equal(shouldSearchCommunitySources("Find current jobs near me."), false, "the app does not infer a location from near me");
   assert.equal(shouldSearchCommunitySources("Find current jobs in Cape Town."), false, "an explicit location outside the focus area is not silently substituted");
+});
+
+test("unlocated job searches do not fetch regional public-source pages", async () => {
+  const calls = [];
+  await searchCommunitySources("Find current official government job vacancies.", {
+    fetcher: async input => {
+      calls.push(String(input));
+      return new Response("Unexpected fetch", { status: 200 });
+    }
+  });
+  assert.deepEqual(calls, []);
 });
 
 test("provincewide Limpopo jobs route to provincial indexes rather than only nearby municipal pages", async () => {
@@ -1292,7 +1308,9 @@ test("weather adapter uses the representative Ga-Sekororo point and exposes mode
   assert.equal(url.searchParams.get("longitude"), String(WEATHER_LOCATION.longitude));
   assert.equal(url.searchParams.get("timezone"), "Africa/Johannesburg");
   assert.equal(shouldFetchSekororoWeather("Latest weather forecast for Ga-Sekororo"), true);
-  assert.equal(shouldFetchSekororoWeather("Weather tomorrow"), true);
+  assert.equal(shouldFetchSekororoWeather("Weather tomorrow"), false, "an unspecified location does not default to Ga-Sekororo");
+  assert.equal(shouldFetchSekororoWeather("Rain forecast for Sekororo"), true);
+  assert.equal(shouldFetchSekororoWeather("Weather in Tzaneen"), false, "Ga-Sekororo coordinates are not substituted for another town");
   assert.equal(shouldFetchSekororoWeather("Weather around Gqeberha"), false);
   assert.equal(describeWeatherCode(95), "thunderstorm");
 
@@ -1319,7 +1337,7 @@ test("developer questions return the exact structured profile only when explicit
     fullName: "Tshepo Joseph Mailula",
     initialsMeaning: "TJ stands for Tshepo Joseph",
     role: "Developer, progressive programmer, and creator of TMJ AI Agent",
-    purpose: "I’m TJ Mailula, a developer and progressive programmer with a strong interest in practical automation. I created TMJ AI Agent to make helpful AI, reliable public information and practical guidance easier to access, especially for people in Sekororo and communities across Limpopo.",
+    purpose: "I’m TJ Mailula, a developer and progressive programmer with a strong interest in practical automation. I created TMJ AI Agent as a general-purpose assistant to make useful AI support for questions, learning, work, writing, documents, and everyday problem-solving easier to access.",
     location: "Tzaneen, Limpopo, South Africa",
     email: "mailulajosep@gmail.com",
     phone: "0718452020",
@@ -1337,8 +1355,8 @@ test("developer questions return the exact structured profile only when explicit
   assert.ok(getDeveloperIdentityResponse("What is the developer's email?"));
   assert.ok(getDeveloperIdentityResponse("How can I contact the creator?"));
   assert.ok(getDeveloperIdentityResponse("Who is T.J. Mailula?"));
-  assert.match(getDeveloperIdentityResponse("Why did you develop TMJ AI Agent?").reply, /people in Sekororo and communities across Limpopo/);
-  assert.match(getDeveloperIdentityResponse("What was the purpose of creating this app?").profile.purpose, /Sekororo|Limpopo/);
+  assert.match(getDeveloperIdentityResponse("Why did you develop TMJ AI Agent?").reply, /as a general-purpose assistant/);
+  assert.doesNotMatch(getDeveloperIdentityResponse("What was the purpose of creating this app?").profile.purpose, /Sekororo|Limpopo/);
   assert.equal(getDeveloperIdentityResponse("Why did you develop a study plan?"), null);
   assert.equal(getDeveloperIdentityResponse("What is the purpose of artificial intelligence?"), null);
   assert.equal(getDeveloperIdentityResponse("Explain academic integrity."), null);

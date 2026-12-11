@@ -45,6 +45,10 @@ test("document attachment is inside the message composer and developer contact i
   assert.doesNotMatch(markup, /id="aboutToggle"|id="aboutInfoTitle"/);
   assert.match(markup, /src="\/tmj-mark\.svg"/);
   assert.match(markup, /class="starter-prompt"/);
+  assert.match(markup, /GENERAL-PURPOSE AI/);
+  assert.match(markup, /data-starter-prompt="Who is the developer of TMJ AI Agent\? Show the full developer details\." data-auto-submit="true">About the developer/);
+  assert.match(source, /chatForm\.requestSubmit\(\)/);
+  assert.doesNotMatch(markup, /Official Limpopo jobs|Local notices and projects/i);
   assert.doesNotMatch(markup, /upload-hint|2\s*MiB|40\s*MiB|one document per day|Supported formats:/i);
   assert.doesNotMatch(markup, /uploadPanel|uploadForm|developerAttribution|Developed by|mailulajosep@gmail\.com|TJ Mailula/i);
   assert.match(aboutMarkup, /<h1>About<\/h1>/);
@@ -149,6 +153,9 @@ class ElementMock {
   appendChild(child) { this.children.push(child); return child; }
   replaceChildren(...children) { this.children = children; }
   reportValidity() { return this.validity !== false; }
+  requestSubmit() {
+    for (const handler of this.listeners.get("submit") || []) handler({ preventDefault() {} });
+  }
 }
 
 test("classic frontend boots; auth, history, composer uploads and citations respond", async () => {
@@ -415,6 +422,16 @@ test("classic frontend boots; auth, history, composer uploads and citations resp
   elements.messages.listeners.get("click")[0]({ target: { closest: () => starterButton } });
   assert.equal(elements.prompt.value, starterButton.getAttribute("data-starter-prompt"), "starter chips fill the composer without auto-sending");
   assert.equal(fetchCalls.filter(call => call.url === "/api/chat").length, 0);
+
+  const developerButton = new ElementMock("button");
+  developerButton.setAttribute("data-starter-prompt", "Who is the developer of TMJ AI Agent? Show the full developer details.");
+  developerButton.setAttribute("data-auto-submit", "true");
+  elements.messages.listeners.get("click")[0]({ target: { closest: () => developerButton } });
+  assert.equal(elements.prompt.value, developerButton.getAttribute("data-starter-prompt"));
+  assert.equal(elements.authDialog.open, true, "the developer quick action submits immediately and preserves sign-in protection");
+  assert.match(elements.authStatus.textContent, /Sign in to ask a question/);
+  assert.equal(fetchCalls.filter(call => call.url === "/api/chat").length, 0, "signed-out quick action does not make an unauthenticated request");
+  elements.authClose.listeners.get("click")[0]();
 
   elements.prompt.value = "Explain a first-year biology concept.";
   await elements.chatForm.listeners.get("submit")[0]({ preventDefault() {} });
