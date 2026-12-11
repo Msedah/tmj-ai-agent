@@ -1335,19 +1335,22 @@ test("developer questions return the exact structured profile only when explicit
   assert.deepEqual(identity.profile, {
     name: "TJ Mailula",
     fullName: "Tshepo Joseph Mailula",
-    initialsMeaning: "TJ stands for Tshepo Joseph",
+    initialsMeaning: "Tshepo Joseph",
     role: "Developer, progressive programmer, and creator of TMJ AI Agent",
-    purpose: "I’m TJ Mailula, a developer and progressive programmer with a strong interest in practical automation. I created TMJ AI Agent as a general-purpose assistant to make useful AI support for questions, learning, work, writing, documents, and everyday problem-solving easier to access.",
+    purpose: "TMJ AI Agent was created as a general-purpose assistant to make practical AI support easier to access across questions, learning, work, writing, documents, and everyday problem-solving. Its optional local public-information tools are additional capabilities, not limits on what people can ask.",
+    launchDate: "19 July 2025",
     location: "Tzaneen, Limpopo, South Africa",
     email: "mailulajosep@gmail.com",
     phone: "0718452020",
     phoneHref: "tel:+27718452020",
     photoUrl: "/developer-tj.webp",
-    photoAlt: "Photo of TJ Mailula, developer of TMJ AI Agent"
+    photoAlt: "Portrait of the developer of TMJ AI Agent"
   });
   assert.match(identity.reply, /Full name: Tshepo Joseph Mailula/);
   assert.match(identity.reply, /TJ stands for: Tshepo Joseph/);
-  assert.match(identity.reply, /Purpose for creating TMJ AI Agent: I’m TJ Mailula, a developer and progressive programmer with a strong interest in practical automation\./);
+  assert.match(identity.reply, /Launched: 19 July 2025/);
+  assert.match(identity.reply, /About TMJ AI Agent: TMJ AI Agent was created as a general-purpose assistant/);
+  assert.doesNotMatch(identity.reply, /I’m TJ Mailula/);
   assert.match(identity.reply, /Location: Tzaneen, Limpopo, South Africa/);
   assert.match(identity.reply, /Email: mailulajosep@gmail\.com/);
   assert.match(identity.reply, /Phone: 0718452020/);
@@ -1403,7 +1406,9 @@ test("developer chat returns the profile and does not call AI, embeddings, or pu
     assert.equal(payload.developerProfile.phone, "0718452020");
     assert.equal(payload.developerProfile.photoUrl, "/developer-tj.webp");
     assert.match(payload.developerProfile.role, /progressive programmer/);
-    assert.match(payload.developerProfile.purpose, /practical automation/);
+    assert.equal(payload.developerProfile.launchDate, "19 July 2025");
+    assert.match(payload.developerProfile.purpose, /general-purpose assistant/);
+    assert.match(payload.reply, /Launched: 19 July 2025/);
     assert.deepEqual(payload.sources, []);
     assert.equal(payload.communitySearchUrl, null);
     assert.equal(aiCalls, 0);

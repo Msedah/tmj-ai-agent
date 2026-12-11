@@ -185,6 +185,7 @@ a { color: inherit; }
 .developer-profile-name { margin: 0; color: #202a31; font-size: 1.2rem; font-weight: 750; letter-spacing: -0.025em; line-height: 1.2; }
 .developer-profile-role { margin: 0 0 4px; color: #60716e; font-size: 0.82rem; font-weight: 650; }
 .developer-profile-purpose-title { margin: 5px 0 0; color: #334c43; font-size: 0.82rem; font-weight: 750; }
+.developer-profile-launch { width: fit-content; margin: 0 0 4px; padding: 5px 9px; color: var(--green-dark); background: #eef6f1; border: 1px solid #d8e8df; border-radius: 999px; font-size: 0.73rem; font-weight: 750; line-height: 1.25; }
 .developer-profile-purpose { margin: 0 0 4px; color: #56636a; font-size: 0.82rem; line-height: 1.5; }
 .developer-profile-full-name, .developer-profile-initials, .developer-profile-location { margin: 0; color: #56636a; font-size: 0.82rem; line-height: 1.45; }
 .developer-profile-contacts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
