@@ -14,8 +14,7 @@ export const WEATHER_PROVIDER = Object.freeze({
   licenseUrl: "https://creativecommons.org/licenses/by/4.0/"
 });
 
-const TEMPORAL_PHRASES = /^(?:today|tomorrow|tonight|this|next|coming|the\s+(?:next|coming|week|morning|afternoon|evening)|my\s+(?:area|location)|here|me|week|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\d+)/i;
-const LOCAL_PLACE_NAMES = /\b(?:ga[ -]?sekororo|sekororo|ga[ -]?mamahlola|metz|moetladimo|mahlakung|tzaneen|mopani|limpopo)\b/i;
+const LOCAL_PLACE_NAMES = /\b(?:ga[ -]?sekororo|sekororo)\b/i;
 const WEATHER_TERMS = /\b(?:weather|forecast|rain|rainfall|temperature|wind|thunderstorm|sunny|cloudy)\b/i;
 
 function finiteNumber(value) {
@@ -42,11 +41,7 @@ export function buildWeatherForecastUrl() {
 
 export function shouldFetchSekororoWeather(question) {
   const text = String(question || "");
-  if (!WEATHER_TERMS.test(text)) return false;
-  if (LOCAL_PLACE_NAMES.test(text)) return true;
-  const locationCues = [...text.matchAll(/\b(?:in|at|around|near|for)\s+([a-z][a-z'’-]*(?:\s+[a-z][a-z'’-]*){0,2})/gi)];
-  const explicitPlace = locationCues.reverse().map(match => match[1].trim()).find(value => !TEMPORAL_PHRASES.test(value));
-  return !explicitPlace;
+  return WEATHER_TERMS.test(text) && LOCAL_PLACE_NAMES.test(text);
 }
 
 function pick(list, index) {
